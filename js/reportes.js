@@ -14,7 +14,7 @@
     ['negocio_inexistente', 'El negocio no existe o cerró'],
     ['otro', 'Otro (descríbelo)']
   ];
-  var CORREO = 'herreraroldand@gmail.com';
+  var CORREO = 'nubi.conecta@gmail.com';
   var actual = null;
 
   function dialogo() {
