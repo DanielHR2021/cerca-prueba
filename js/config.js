@@ -31,6 +31,9 @@ window.CERCA_CONFIG = {
   // Patrocinios (preparado, apagado): solo se activa con campañas reales aprobadas y la migración 0008 aplicada.
   // Con activo = false no se hace ninguna consulta ni se muestra ningún espacio.
   patrocinios: { activo: false },
+  // Anuncios de la portada (v30, migración 0009 aplicada el 2026-12-01). Solo se ven los anuncios activos y vigentes;
+  // sin ninguno no aparece ningún espacio. Con activo = false no se consulta nada.
+  anuncios: { activo: true, intervaloMs: 7000 },
   // Forma de atender «en línea» (sin local ni zona): usa la migración 0008 (aplicada en nubi-pruebas el 2026-11-28).
   modoEnLinea: true,
   // Supabase (Etapa 1, T5): PROYECTO DE PRUEBAS «nubi-pruebas». La clave «publishable» está hecha para el

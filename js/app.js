@@ -133,7 +133,7 @@ Cerca.store.ready().then(function () {
     el.list.innerHTML = promo + items.map(function (b, i) { return cardHtml(b, 'pick').replace('<li class="card', '<li style="--i:' + i + '" class="card'); }).join('') +
       // Invitación a comerciantes al final del recorrido (no es publicidad: es la forma de sumar negocios reales).
       (items.length && !state.q.trim() ? '<li class="invite"><p><strong>¿Tienes un negocio' + (C.municipioNombre ? ' en ' + esc(C.municipioNombre) : '') + '?</strong> Aparece en Nubi gratis, con local o sin él.</p><a class="btn btn--ghost" href="#/mi-negocio">Registrar mi negocio</a></li>' : '');
-    el.count.textContent = countText(items);
+    el.count.textContent = countText(items); el.count.classList.remove('cargando');
     var off = items.filter(function (b) { return !S.hasPoint(b); }).length;
     el.count.textContent += browsing && off ? ' · ' + (items.length - off) + ' con local, ' + off + ' a domicilio o en línea' : '';
     renderOffmap(items);
@@ -314,19 +314,21 @@ Cerca.store.ready().then(function () {
       else { toast('Copia este enlace: ' + url); }
     }
   }
-  var VIEWS = { home: 'Explorar', saved: 'Guardados', owner: 'Tu negocio', settings: 'Ajustes', profile: '', admin: 'Moderación', privacy: 'Privacidad y términos' };
+  /* Entrada suave de una vista o panel (CSS; con «reducir movimiento» no hay animación). No toca el mapa. */
+  function entrada(n, clase) { if (!n) { return; } n.classList.remove(clase); void n.offsetWidth; n.classList.add(clase); clearTimeout(n._entrada); n._entrada = setTimeout(function () { n.classList.remove(clase); }, 450); }
+  var VIEWS = { home: 'Explorar', saved: 'Guardados', owner: 'Tu negocio', settings: 'Ajustes', profile: '', admin: 'Moderación', ads: 'Administración de anuncios', privacy: 'Privacidad y términos' };
   function route() {
     var h = location.hash || '#/';
     // La vista previa del borrador ahora es el paso 6 del registro (formulario único).
     if (h === '#/mi-negocio/vista') { history.replaceState(null, '', '#/mi-negocio'); h = '#/mi-negocio'; }
     var m = /^#\/negocio\/([\w-]+)$/.exec(h), b = m && S.resolve(m[1]); // slug estable; los números antiguos de la demo siguen funcionando
     var prev = state.view;
-    state.view = b ? 'profile' : h === '#/guardados' ? 'saved' : h === '#/mi-negocio' ? 'owner' :h === '#/ajustes' ? 'settings' : h === '#/admin' ? 'admin' : h === '#/privacidad' ? 'privacy' : 'home';
+    state.view = b ? 'profile' : h === '#/guardados' ? 'saved' : h === '#/mi-negocio' ? 'owner' :h === '#/ajustes' ? 'settings' : h === '#/admin' ? 'admin' : h === '#/admin-anuncios' ? 'ads' : h === '#/privacidad' ? 'privacy' : 'home';
     state.profile = b || null;
     // Enlace compartido a un negocio que ya no está publicado (retirado, suspendido o eliminado): explicarlo.
     if (m && !b) { toast('Ese negocio ya no está publicado en Nubi.'); }
     Object.keys(VIEWS).forEach(function (v) { $('#view-' + v).hidden = v !== state.view; });
-    var navKey = state.view === 'profile' ? 'home' :state.view === 'admin' || state.view === 'privacy' ? 'settings' : state.view;
+    var navKey = state.view === 'profile' ? 'home' :state.view === 'admin' || state.view === 'ads' || state.view === 'privacy' ? 'settings' : state.view;
     $$('[data-nav]').forEach(function (a) { if (a.dataset.nav === navKey) { a.setAttribute('aria-current', 'page'); } else { a.removeAttribute('aria-current'); } });
     document.title = (b ? b.name : VIEWS[state.view]) + ' · ' + C.appName;
     if (state.view === 'profile') { renderProfile(b); }
@@ -336,6 +338,7 @@ Cerca.store.ready().then(function () {
       render(); map.resize();
       if (state.sel) { map.select(state.sel); }
     }
+    if (prev && (prev !== state.view || state.view === 'profile')) { entrada($('#view-' + state.view), 'view-in'); }
     if (prev !== state.view || state.view === 'profile') {
       window.scrollTo(0, 0);
       var t = $('#view-' + state.view + ' h1');
@@ -623,8 +626,8 @@ Cerca.store.ready().then(function () {
   });
   document.addEventListener('nubi:patrocinios', function () { if (state.view === 'home') { render(); } });
   $('#offmap-go').addEventListener('click', function () { state.modo = null; state.pane = 'list'; renderChips(); render(); var l = $('#list .card'); if (l) { l.scrollIntoView({ block: 'nearest' }); } });
-  $('#pane-list').addEventListener('click', function () { state.pane = 'list'; render(); if (geoCtl.tracking()) { geoCtl.stopTracking('Detuvimos el seguimiento al pasar a la lista.'); } });
-  $('#pane-map').addEventListener('click', function () { state.pane = 'map'; if (state.q.trim() && sheet === 'hidden') { sheet = 'peek'; } render(); map.resize(); });
+  $('#pane-list').addEventListener('click', function () { if (state.pane !== 'list') { entrada($('#main .panel'), 'pane-in'); } state.pane = 'list'; render(); if (geoCtl.tracking()) { geoCtl.stopTracking('Detuvimos el seguimiento al pasar a la lista.'); } });
+  $('#pane-map').addEventListener('click', function () { if (state.pane !== 'map') { entrada(el.wrap, 'pane-in'); } state.pane = 'map'; if (state.q.trim() && sheet === 'hidden') { sheet = 'peek'; } render(); map.resize(); });
   $('#clear-saved').addEventListener('click', function () {
     if (!saved.length) { return; }
     if (window.confirm('¿Borrar los ' + saved.length + ' negocios guardados en este dispositivo?')) { clearSaved(); }

@@ -1,9 +1,9 @@
 /* Service worker mínimo de la PWA de prueba.
    Red primero para los archivos propios (siempre la versión publicada más reciente);
    la copia en caché solo se usa sin conexión. El mapa, las teselas y las fuentes externas no se guardan. */
-var CACHE = 'cerca-v29';
-var SHELL = ['./', 'index.html', 'css/styles.css?v=29', 'css/profiles.css?v=29', 'js/config.js?v=29', 'js/data.js?v=29', 'js/store.js?v=29', 'js/map.js?v=29', 'js/geo.js?v=29', 'js/routing.js?v=29', 'js/search.js?v=29', 'js/brand.js?v=29',
-  'js/profiles.js?v=29', 'js/app.js?v=29', 'js/assistant.js?v=29', 'js/auth.js?v=29', 'js/registro.js?v=29', 'js/moderacion.js?v=29', 'js/privacidad.js?v=29', 'js/reportes.js?v=29', 'js/patrocinios.js?v=29','manifest.webmanifest', 'assets/brand/icon-192.png', 'assets/brand/icon-512.png', 'assets/brand/icon-maskable-192.png', 'assets/brand/icon-maskable-512.png', 'assets/brand/apple-touch-icon.png', 'assets/brand/favicon.svg'];
+var CACHE = 'cerca-v30';
+var SHELL = ['./', 'index.html', 'css/styles.css?v=30', 'css/profiles.css?v=30', 'css/experiencia.css?v=30', 'js/config.js?v=30', 'js/data.js?v=30', 'js/store.js?v=30', 'js/map.js?v=30', 'js/geo.js?v=30', 'js/routing.js?v=30', 'js/search.js?v=30', 'js/brand.js?v=30',
+  'js/profiles.js?v=30', 'js/app.js?v=30', 'js/assistant.js?v=30', 'js/auth.js?v=30', 'js/registro.js?v=30', 'js/moderacion.js?v=30', 'js/privacidad.js?v=30', 'js/reportes.js?v=30', 'js/patrocinios.js?v=30', 'js/anuncios.js?v=30', 'js/anuncios-admin.js?v=30', 'js/tutorial.js?v=30', 'js/bienvenida.js?v=30', 'js/inicio.js?v=30', 'manifest.webmanifest', 'assets/brand/icon-192.png', 'assets/brand/icon-512.png', 'assets/brand/icon-maskable-192.png', 'assets/brand/icon-maskable-512.png', 'assets/brand/apple-touch-icon.png', 'assets/brand/favicon.svg'];
 
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(SHELL); }).then(function () { return self.skipWaiting(); }));

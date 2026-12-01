@@ -7,8 +7,9 @@
 <meta name="description" content="Descubre negocios locales de Roldanillo. Versión de prueba.">
 <script>/* aplica el tema antes de pintar para evitar un destello */(function(){var t;try{t=localStorage.getItem('cerca.theme')}catch(e){}if(!t){t=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}document.documentElement.dataset.theme=t})();</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@500;600;700&family=Figtree:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="css/styles.css?v=29">
-<link rel="stylesheet" href="css/profiles.css?v=29">
+<link rel="stylesheet" href="css/styles.css?v=30">
+<link rel="stylesheet" href="css/profiles.css?v=30">
+<link rel="stylesheet" href="css/experiencia.css?v=30">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#16302B">
 <link rel="manifest" href="manifest.webmanifest">
@@ -29,6 +30,7 @@
     <a href="#/mi-negocio" data-nav="owner"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v10h16V10M3 10l2-6h14l2 6zM9.5 20v-5h5v5"/></svg><span>Negocio</span></a>
     <a href="#/ajustes" data-nav="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span>Ajustes</span></a>
   </nav>
+  <button type="button" class="acct" id="acct-btn" hidden></button>
   <p class="pill-demo" title="Nubi está en etapa de prueba">Prueba</p>
 </header>
 
@@ -45,7 +47,9 @@
       </form>
       <p class="q-live" id="q-live" hidden><span id="q-live-text"></span> <button type="button" class="q-live-go" id="q-live-go">Ver resultados</button></p>
       <div class="chips" id="chips" role="group" aria-label="Filtros"></div>
+      <aside class="login-card" id="login-card" aria-label="Cuenta opcional" hidden><p><strong>¿Tienes un negocio?</strong> Entra con Google. Para explorar no necesitas cuenta.</p><button type="button" class="btn" data-invita="entrar">Entrar</button><button type="button" class="login-card-x" data-invita="cerrar" aria-label="Cerrar esta invitación"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></aside>
     </div>
+    <div class="anuncios" id="anuncios" hidden></div>
     <div class="hero-mascot" id="hero-mascot" aria-hidden="true"></div>
   </section>
 
@@ -64,7 +68,7 @@
 
   <main id="main" class="discover" data-pane="list">
     <section class="panel" aria-label="Resultados">
-      <p class="count" id="count" aria-live="polite">Cargando negocios…</p>
+      <p class="count cargando" id="count" aria-live="polite">Cargando negocios…</p>
       <ul class="list" id="list"></ul>
       <div class="empty" id="empty" hidden>
         <div class="empty-mascot" id="empty-mascot" aria-hidden="true"></div>
@@ -144,6 +148,13 @@
   </main>
 </div>
 
+<div id="view-ads" hidden>
+  <main class="page">
+    <h1 tabindex="-1">Administración de anuncios</h1>
+    <div id="ads-admin" class="ads-admin"></div>
+  </main>
+</div>
+
 <div id="view-privacy" hidden>
   <main class="page">
     <h1 tabindex="-1">Privacidad y términos</h1>
@@ -168,6 +179,16 @@
       <section class="panel-card">
         <h2>Cuenta</h2>
         <div id="cuenta-box"><p>Para explorar no necesitas cuenta.</p></div>
+      </section>
+      <section class="panel-card">
+        <h2>Ayuda</h2>
+        <p>Un recorrido corto por lo que puedes hacer en Nubi.</p>
+        <div class="auth-acts"><button type="button" class="btn" data-tutorial-abrir>Ver tutorial</button><button type="button" class="btn btn--ghost" data-bienvenida-abrir>Ver bienvenida</button></div>
+      </section>
+      <section class="panel-card" id="ajustes-admin" hidden>
+        <h2>Administración</h2>
+        <p>Solo para la cuenta de administración de Nubi.</p>
+        <div class="auth-acts"><a class="btn" href="#/admin-anuncios">Administración de anuncios</a></div>
       </section>
       <section class="panel-card">
         <h2>Privacidad</h2>
@@ -199,23 +220,28 @@
   </form>
 </section>
 
-<script src="js/config.js?v=29"></script>
-<script src="js/data.js?v=29"></script>
-<script src="js/store.js?v=29"></script>
-<script src="js/map.js?v=29"></script>
-<script src="js/geo.js?v=29"></script>
-<script src="js/routing.js?v=29"></script>
-<script src="js/search.js?v=29"></script>
-<script src="js/brand.js?v=29"></script>
-<script src="js/profiles.js?v=29"></script>
-<script src="js/app.js?v=29"></script>
-<script src="js/assistant.js?v=29"></script>
-<script src="js/auth.js?v=29"></script>
-<script src="js/registro.js?v=29"></script>
-<script src="js/moderacion.js?v=29"></script>
-<script src="js/privacidad.js?v=29"></script>
-<script src="js/reportes.js?v=29"></script>
-<script src="js/patrocinios.js?v=29"></script>
+<script src="js/config.js?v=30"></script>
+<script src="js/data.js?v=30"></script>
+<script src="js/store.js?v=30"></script>
+<script src="js/map.js?v=30"></script>
+<script src="js/geo.js?v=30"></script>
+<script src="js/routing.js?v=30"></script>
+<script src="js/search.js?v=30"></script>
+<script src="js/brand.js?v=30"></script>
+<script src="js/profiles.js?v=30"></script>
+<script src="js/app.js?v=30"></script>
+<script src="js/assistant.js?v=30"></script>
+<script src="js/auth.js?v=30"></script>
+<script src="js/registro.js?v=30"></script>
+<script src="js/moderacion.js?v=30"></script>
+<script src="js/privacidad.js?v=30"></script>
+<script src="js/reportes.js?v=30"></script>
+<script src="js/patrocinios.js?v=30"></script>
+<script src="js/anuncios.js?v=30"></script>
+<script src="js/anuncios-admin.js?v=30"></script>
+<script src="js/tutorial.js?v=30"></script>
+<script src="js/bienvenida.js?v=30"></script>
+<script src="js/inicio.js?v=30"></script>
 <script>/* PWA: registra el service worker si el navegador lo admite (solo https o localhost) */if('serviceWorker' in navigator){addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script>
 </body>
 </html>

@@ -126,6 +126,7 @@
   function signInWithGoogle() {
     if (state.google === false) { set({ message: 'El inicio de sesión con Google todavía no está activado.' }); return Promise.resolve(false); }
     ssSet(BACK_KEY, /^#\//.test(location.hash) ? location.hash : '#/mi-negocio');
+    checkProviders();
     set({ status: 'redirecting', message: '' });
     return ready().then(function (c) {
       return c.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: redirectTo(), queryParams: { prompt: 'select_account' } } });
