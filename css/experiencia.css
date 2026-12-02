@@ -142,20 +142,10 @@ dialog[open] { animation: entra .22s var(--ease-out); }
 
 /* ---------- Dúo reacciona (el dibujo no cambia: solo se mueve) ---------- */
 #hero-mascot, #empty-mascot { cursor: pointer; }
-.duo-vivo, #hero-mascot svg, #empty-mascot svg, .dock-fig { transform-origin: 50% 90%; }
-.duo-saludo svg, .dock-fig.duo-saludo { animation: duo-saludo .7s var(--ease-in-out); }
-.duo-salto svg { animation: duo-salto .7s var(--ease-out); }
-.duo-inclina svg { animation: duo-inclina .8s var(--ease-in-out); }
-.duo-alegre svg { animation: duo-alegre .8s var(--ease-in-out); }
-.duo-parpadeo svg circle[r="7"] { animation: duo-parpadeo .32s ease-in-out 2; transform-box: fill-box; transform-origin: 50% 50%; }
-@keyframes duo-saludo { 25% { transform: rotate(-7deg); } 60% { transform: rotate(6deg); } 80% { transform: rotate(-2deg); } }
-@keyframes duo-salto { 35% { transform: translateY(-9%); } 60% { transform: translateY(0) scale(1.03, .96); } 80% { transform: translateY(-2%); } }
-@keyframes duo-inclina { 35%, 65% { transform: rotate(8deg) translateY(1%); } }
-@keyframes duo-alegre { 30% { transform: scale(1.07) rotate(-3deg); } 65% { transform: scale(1.04) rotate(3deg); } }
-@keyframes duo-parpadeo { 50% { transform: scaleY(.12); } }
+/* Las animaciones de la mascota (sus partes) las entrega Nubi Studio: aquí no se anima el ícono completo. */
 
 @media (prefers-reduced-motion: reduce) {
-  .welcome, .tut, .welcome.is-out, .tut.is-out, .welcome-card, .w-dot, .tut-step, .tut-demo *, .view-in > *, #view-home.view-in .hero, #view-home.view-in .discover, .panel.pane-in, .mapwrap.pane-in, .selcard, .toast, .offmap, .geo-msg, .launch-empty, .auth-msg, .reg-falta, .reg-step, .reg-step > *, details[open] > *, dialog[open], .nav a svg, .count.cargando::after, [class*="duo-"] svg, [class*="duo-"] circle, .dock-fig { animation: none !important; }
+  .welcome, .tut, .welcome.is-out, .tut.is-out, .welcome-card, .w-dot, .tut-step, .tut-demo *, .view-in > *, #view-home.view-in .hero, #view-home.view-in .discover, .panel.pane-in, .mapwrap.pane-in, .selcard, .toast, .offmap, .geo-msg, .launch-empty, .auth-msg, .reg-falta, .reg-step, .reg-step > *, details[open] > *, dialog[open], .nav a svg, .count.cargando::after { animation: none !important; }
   .btn, .chip, .viewtoggle button, .pf-act, .nav a, .save, .geo-act, .tut-skip, .acct, .nav a svg, .tut-dots i { transition: none !important; }
   .btn:active, .chip:active, .viewtoggle button:active, .pf-act:active, .save:active, .geo-act:active, .acct:active { transform: none; }
   .d-list { opacity: 1; } .d-map { opacity: 0; } .d-type { max-width: 3em; }

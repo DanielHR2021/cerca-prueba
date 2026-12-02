@@ -16,21 +16,23 @@
 
   /* ---------- Mascota Nubi (Dúo, js/brand.js): barra y cabecera del panel muestran el mismo estado ----------
      Los ánimos del asistente se traducen a los 7 estados dibujados de la marca. */
-  var STATE = { neutral: 'feliz', happy: 'feliz', help: 'feliz', welcome: 'feliz', discover: 'feliz', celebrate: 'celebrando',
-    search: 'curiosa', curious: 'curiosa', thinking: 'pensando', surprised: 'sorprendida', empty: 'triste', rest: 'descansando' };
-  var figs = [$('#dock-fig'), $('#assist-fig')], current = null;
-  function setMood(m) {
-    var st = STATE[m] || 'feliz';
-    if (st === current) { return; }
-    current = st;
-    figs.forEach(function (f) { f.innerHTML = Cerca.brand.mascot(st); f.dataset.state = st; var s = f.querySelector('svg'); s.setAttribute('aria-hidden', 'true'); });
+  /* v32: la mascota la anima el motor de Nubi Studio (js/nubi-mascota.min.js, «Dúo vivo»). Este archivo solo le avisa de EVENTOS
+     de la app; el motor decide el estado, la prioridad y el regreso al reposo (docs/mascota/INTEGRACION_MASCOTA_NUBI_2D.md).
+     Si el motor no cargó, se dibuja el Dúo estático de la marca y la app sigue igual. */
+  var figs = [$('#dock-fig'), $('#assist-fig')];
+  var duo = window.NubiMascota ? NubiMascota.crear(figs) : null;
+  if (!duo) { figs.forEach(function (f) { f.innerHTML = Cerca.brand.mascot('feliz'); var s = f.querySelector('svg'); if (s) { s.setAttribute('aria-hidden', 'true'); } }); }
+  else { duo.vincularCampo(input0()); }
+  function input0() { return $('#assist-q'); }
+  function emit(tipo, detalle) { if (duo) { duo.emitir(tipo, detalle); } }
+  // Los ánimos antiguos (mood) que aún usan app.js y las respuestas del asistente se traducen a eventos.
+  var MOOD_EVENT = { empty: 'assistant.no_results', discover: 'assistant.result_found', happy: 'assistant.result_found', celebrate: 'action.success', search: 'navigation.change' };
+  var moodVisto = false;
+  function mood(m) {
+    var e = MOOD_EVENT[m]; if (!e) { return; }
+    moodVisto = true;
+    emit(e, e === 'navigation.change' ? { tipo: 'funcion' } : undefined);
   }
-  setMood('neutral');
-  var moodTimer = null;
-  function rest() { return panel.hidden ? 'neutral' : 'help'; }
-  function mood(m, ms) { setMood(m); clearTimeout(moodTimer); moodTimer = setTimeout(function () { setMood(rest()); }, ms || 1800); }
-  function poke() { var f = figs[0]; f.classList.remove('is-poked'); void f.getBoundingClientRect(); f.classList.add('is-poked'); }
-  figs[0].addEventListener('animationend', function () { figs[0].classList.remove('is-poked'); });
 
   /* ---------- Mensajes y acciones ---------- */
   var acts = {}, actN = 0, lastCtx = null;
@@ -159,11 +161,12 @@
 
   /* ---------- Abrir y cerrar ---------- */
   function open(topic) {
-    panel.hidden = false; btn.setAttribute('aria-expanded', 'true'); hideBubble(); poke(); setMood('help');
+    panel.hidden = false; btn.setAttribute('aria-expanded', 'true'); hideBubble(); emit('assistant.open');
     greet(topic); store('cerca.assist.used', '1');
     $('#assist-title').focus({ preventScroll: true });
   }
-  function close(focusBtn) { panel.hidden = true; btn.setAttribute('aria-expanded', 'false'); setMood('neutral'); if (focusBtn) { btn.focus(); } }
+  function close(focusBtn) { panel.hidden = true; btn.setAttribute('aria-expanded', 'false'); emit('assistant.close'); if (focusBtn) { btn.focus(); } }
+  btn.addEventListener('pointerdown', function () { emit('mascot.tap'); }); // responde antes del clic y no retrasa la apertura
   btn.addEventListener('click', function () { if (panel.hidden) { open(); } else { close(true); } });
   $('#assist-close').addEventListener('click', function () { close(true); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !panel.hidden) { close(true); } });
@@ -180,7 +183,7 @@
     if (e.target.closest('a[href^="#/"]') && narrow()) { close(false); }
   }
   log.addEventListener('click', onAct); quick.addEventListener('click', onAct);
-  form.addEventListener('submit', function (e) { e.preventDefault(); var v = input.value.trim(); if (!v) { return; } me(v); input.value = ''; mood('thinking', 900); handle(v); });
+  form.addEventListener('submit', function (e) { e.preventDefault(); var v = input.value.trim(); if (!v) { return; } me(v); input.value = ''; moodVisto = false; emit('assistant.processing'); try { handle(v); } catch (err) { emit('assistant.error'); throw err; } if (!moodVisto) { emit('assistant.cancel'); } });
 
   /* ---------- Bienvenida: solo la primera visita, sobre la barra, sin tapar el contenido ---------- */
   var bubbleTimer = null;
@@ -190,14 +193,15 @@
     store('cerca.assist.welcomed', '1');
     setTimeout(function () {
       if (!panel.hidden) { return; }
-      mood('welcome', 2200);
       bubble.textContent = 'Hola, soy Nubi. Tócame si necesitas ayuda para buscar o usar el mapa.';
       bubble.hidden = false; bubbleTimer = setTimeout(hideBubble, 6000);
     }, 1200);
   }
 
   Cerca.assistant = {
-    mood: function (m) { if (panel.hidden || m !== 'search') { mood(m, m === 'empty' ? 2600 : 1800); } },
+    mood: function (m) { if (panel.hidden || m !== 'search') { mood(m); } },
+    nav: function (tipo) { emit('navigation.change', { tipo: tipo }); },
+    mascota: duo,
     onRoute: function () { if (!panel.hidden) { greet(); } },
     open: open
   };

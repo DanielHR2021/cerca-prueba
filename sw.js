@@ -1,9 +1,9 @@
 /* Service worker mínimo de la PWA de prueba.
    Red primero para los archivos propios (siempre la versión publicada más reciente);
    la copia en caché solo se usa sin conexión. El mapa, las teselas y las fuentes externas no se guardan. */
-var CACHE = 'cerca-v30';
-var SHELL = ['./', 'index.html', 'css/styles.css?v=30', 'css/profiles.css?v=30', 'css/experiencia.css?v=30', 'js/config.js?v=30', 'js/data.js?v=30', 'js/store.js?v=30', 'js/map.js?v=30', 'js/geo.js?v=30', 'js/routing.js?v=30', 'js/search.js?v=30', 'js/brand.js?v=30',
-  'js/profiles.js?v=30', 'js/app.js?v=30', 'js/assistant.js?v=30', 'js/auth.js?v=30', 'js/registro.js?v=30', 'js/moderacion.js?v=30', 'js/privacidad.js?v=30', 'js/reportes.js?v=30', 'js/patrocinios.js?v=30', 'js/anuncios.js?v=30', 'js/anuncios-admin.js?v=30', 'js/tutorial.js?v=30', 'js/bienvenida.js?v=30', 'js/inicio.js?v=30', 'manifest.webmanifest', 'assets/brand/icon-192.png', 'assets/brand/icon-512.png', 'assets/brand/icon-maskable-192.png', 'assets/brand/icon-maskable-512.png', 'assets/brand/apple-touch-icon.png', 'assets/brand/favicon.svg'];
+var CACHE = 'cerca-v32';
+var SHELL = ['./', 'index.html', 'css/styles.css?v=32', 'css/profiles.css?v=32', 'css/experiencia.css?v=32', 'js/config.js?v=32', 'js/data.js?v=32', 'js/store.js?v=32', 'js/map.js?v=32', 'js/geo.js?v=32', 'js/routing.js?v=32', 'js/search.js?v=32', 'js/brand.js?v=32',
+  'js/profiles.js?v=32', 'js/app.js?v=32', 'js/nubi-mascota.min.js?v=32', 'js/assistant.js?v=32', 'js/auth.js?v=32', 'js/registro.js?v=32', 'js/moderacion.js?v=32', 'js/privacidad.js?v=32', 'js/reportes.js?v=32', 'js/patrocinios.js?v=32', 'js/anuncios.js?v=32', 'js/anuncios-admin.js?v=32', 'js/tutorial.js?v=32', 'js/bienvenida.js?v=32', 'js/inicio.js?v=32', 'manifest.webmanifest', 'assets/brand/icon-192.png', 'assets/brand/icon-512.png', 'assets/brand/icon-maskable-192.png', 'assets/brand/icon-maskable-512.png', 'assets/brand/apple-touch-icon.png', 'assets/brand/favicon.svg'];
 
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(SHELL); }).then(function () { return self.skipWaiting(); }));

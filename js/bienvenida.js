@@ -1,14 +1,20 @@
-/* Bienvenida de Nubi (v30): primera entrada a la app. Tres caminos: entrar con Google (la autenticación existente),
-   «Soy nuevo» (tutorial) y «Continuar como invitado». Solo aparece la primera vez, en la portada y sin sesión
-   guardada; los enlaces directos (una ficha, «Negocio», privacidad) entran sin interrupción. Es una capa sobre la
-   página: no cambia el contenido que ven los buscadores. */
+/* Bienvenida de Nubi (v31): al entrar a Nubi sin sesión. Tres caminos: entrar con Google (la autenticación existente),
+   «Soy nuevo» (tutorial) y «Continuar como invitado». Sale una vez por visita (al abrir la app o la pestaña; no al
+   recargar ni al cambiar de pantalla), en la portada y solo si no hay sesión guardada; los enlaces directos (una ficha,
+   «Negocio», privacidad) entran sin interrupción. Es una capa sobre la página: no cambia el contenido que ven los
+   buscadores. */
 (function () {
   'use strict';
   window.Cerca = window.Cerca || {};
   var KEY = 'nubi.bienvenida', VERSION = 1, C = window.CERCA_CONFIG || {};
   var $ = function (s, el) { return (el || document).querySelector(s); };
   function leer() { try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return null; } }
-  function marcar(modo) { try { localStorage.setItem(KEY, JSON.stringify({ v: VERSION, modo: modo, en: new Date().toISOString() })); } catch (e) { /* sin almacenamiento: puede volver a salir */ } }
+  var VISITA = 'nubi.bienvenida.visita';
+  function vistaEnEstaVisita() { try { return sessionStorage.getItem(VISITA) === '1'; } catch (e) { return false; } }
+  function marcar(modo) {
+    try { sessionStorage.setItem(VISITA, '1'); } catch (e) { /* sin almacenamiento: puede volver a salir */ }
+    try { localStorage.setItem(KEY, JSON.stringify({ v: VERSION, modo: modo, en: new Date().toISOString() })); } catch (e) { /* nada */ }
+  }
   function sesionGuardada() {
     try { var u = C.supabase && C.supabase.url; return !!(u && localStorage.getItem('sb-' + u.replace(/^https:\/\//, '').split('.')[0] + '-auth-token')); } catch (e) { return false; }
   }
@@ -74,9 +80,9 @@
       if (!/^#\//.test(location.hash)) { history.replaceState(null, '', location.pathname + location.search + '#/'); } // para volver a la portada
       Cerca.auth.signInWithGoogle().then(function (ok) { if (!ok) { ocupado(false); aviso = Cerca.auth.state().message || 'No se pudo abrir Google. Inténtalo de nuevo.'; pintarAviso(); } });
     }
-    if (a === 'invitado') { marcar('invitado'); cerrar(); }
+    if (a === 'invitado') { marcar('invitado'); cerrar(); if (Cerca.tutorial) { setTimeout(Cerca.tutorial.ofrecer, 500); } }
     if (a === 'nuevo') {
-      cerrar();
+      marcar('invitado'); cerrar();
       if (Cerca.tutorial) { Cerca.tutorial.abrir({ desdeBienvenida: true }); } else { marcar('invitado'); }
     }
     if (a === 'privacidad') { e.preventDefault(); cerrar(); location.hash = '#/privacidad'; }
@@ -87,20 +93,25 @@
   document.addEventListener('click', function (e) { if (e.target.closest('[data-auth="out"]')) { salirPedido = true; } }, true);
 
   function alCambiarSesion(s) {
-    if (s.status === 'signed_in') { marcar('sesion'); salirPedido = false; cerrar(); return; }
+    if (s.status === 'signed_in') { var estaba = !!el; marcar('sesion'); salirPedido = false; cerrar(); if (Cerca.tutorial && enPortada()) { setTimeout(Cerca.tutorial.ofrecer, estaba ? 500 : 1500); } return; }
     if (salirPedido && s.status === 'signed_out') { salirPedido = false; abrir({ mensaje: 'Cerraste la sesión.' }); return; }
     if (el && s.status !== 'redirecting') { ocupado(false); if (s.message) { aviso = s.message; pintarAviso(); } }
   }
   function init() {
     if (Cerca.auth) { Cerca.auth.onChange(alCambiarSesion); }
-    var visto = leer(), s = Cerca.auth ? Cerca.auth.state() : { status: 'unavailable' };
+    var visto = vistaEnEstaVisita(), s = Cerca.auth ? Cerca.auth.state() : { status: 'unavailable' };
     var volviendo = /[?&]code=/.test(location.search) || /[?&#]error=/.test(location.search + location.hash);
     var errorGoogle = s.status === 'error' ? s.message : '';
     if (!visto && !sesionGuardada() && (enPortada() || errorGoogle) && !(volviendo && !errorGoogle)) {
       // Si se estaba en el tutorial cuando se abrió Google (y se canceló), se retoma allí.
       if (Cerca.tutorial && Cerca.tutorial.pendiente()) { Cerca.tutorial.abrir({ desdeBienvenida: true, mensaje: errorGoogle }); return; }
       abrir({ mensaje: errorGoogle });
-    } else if (sesionGuardada() && !visto) { marcar('sesion'); }
+    } else {
+      if (sesionGuardada() && !visto) { marcar('sesion'); }
+      if (!Cerca.tutorial || !enPortada() || volviendo) { return; }
+      // Tutorial a medias: se retoma. Nunca visto: se ofrece solo (se puede omitir).
+      if (Cerca.tutorial.pendiente()) { Cerca.tutorial.abrir({}); } else { setTimeout(Cerca.tutorial.ofrecer, 1500); }
+    }
   }
   Cerca.bienvenida = { abrir: abrir, cerrar: cerrar, visible: function () { return !!el; }, vista: leer, marcar: marcar, KEY: KEY };
   init();

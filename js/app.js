@@ -14,6 +14,7 @@ Cerca.store.ready().then(function () {
   var CATS = ['Todos', 'Comida', 'Café', 'Tiendas', 'Servicios'];
   var ICON_SAVE = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 3.5h11v17l-5.5-4-5.5 4z"/></svg>';
   var mascot = function (m) { if (window.Cerca.assistant) { Cerca.assistant.mood(m); } };
+  var nav = function (tipo) { if (window.Cerca.assistant && Cerca.assistant.nav) { Cerca.assistant.nav(tipo); } };
 
   /* Momento actual en la zona horaria del municipio: { day: 0-6 (domingo = 0), min }. Para pruebas: ?hora=H y ?dia=D. */
   function currentTime() {
@@ -331,7 +332,7 @@ Cerca.store.ready().then(function () {
     var navKey = state.view === 'profile' ? 'home' :state.view === 'admin' || state.view === 'ads' || state.view === 'privacy' ? 'settings' : state.view;
     $$('[data-nav]').forEach(function (a) { if (a.dataset.nav === navKey) { a.setAttribute('aria-current', 'page'); } else { a.removeAttribute('aria-current'); } });
     document.title = (b ? b.name : VIEWS[state.view]) + ' · ' + C.appName;
-    if (state.view === 'profile') { renderProfile(b); }
+    if (state.view === 'profile') { renderProfile(b); if (prev) { nav('negocio'); } }
     if (state.view === 'saved') { renderSaved(); }
     if (state.view !== 'home' && geoCtl && geoCtl.tracking()) { geoCtl.stopTracking('Detuvimos el seguimiento al salir del mapa.'); }
     if (state.view === 'home') {
@@ -572,7 +573,7 @@ Cerca.store.ready().then(function () {
   renderChips();
   el.chips.addEventListener('click', function (e) {
     var c = e.target.closest('.chip'); if (!c) { return; }
-    if (c.id === 'open-only') { state.openOnly = !state.openOnly; } else if (c.dataset.modo) { state.modo = state.modo === c.dataset.modo ? null : c.dataset.modo; } else { state.cat = c.dataset.cat; }
+    if (c.id === 'open-only') { state.openOnly = !state.openOnly; } else if (c.dataset.modo) { state.modo = state.modo === c.dataset.modo ? null : c.dataset.modo; } else { state.cat = c.dataset.cat; nav('categoria'); }
     renderChips(); afterFilterChange();
   });
   // En el celular (lista a pantalla completa) o si el negocio no tiene punto en el mapa, tocar la tarjeta abre su ficha.
@@ -626,8 +627,8 @@ Cerca.store.ready().then(function () {
   });
   document.addEventListener('nubi:patrocinios', function () { if (state.view === 'home') { render(); } });
   $('#offmap-go').addEventListener('click', function () { state.modo = null; state.pane = 'list'; renderChips(); render(); var l = $('#list .card'); if (l) { l.scrollIntoView({ block: 'nearest' }); } });
-  $('#pane-list').addEventListener('click', function () { if (state.pane !== 'list') { entrada($('#main .panel'), 'pane-in'); } state.pane = 'list'; render(); if (geoCtl.tracking()) { geoCtl.stopTracking('Detuvimos el seguimiento al pasar a la lista.'); } });
-  $('#pane-map').addEventListener('click', function () { if (state.pane !== 'map') { entrada(el.wrap, 'pane-in'); } state.pane = 'map'; if (state.q.trim() && sheet === 'hidden') { sheet = 'peek'; } render(); map.resize(); });
+  $('#pane-list').addEventListener('click', function () { if (state.pane !== 'list') { nav('vista'); entrada($('#main .panel'), 'pane-in'); } state.pane = 'list'; render(); if (geoCtl.tracking()) { geoCtl.stopTracking('Detuvimos el seguimiento al pasar a la lista.'); } });
+  $('#pane-map').addEventListener('click', function () { if (state.pane !== 'map') { nav('vista'); entrada(el.wrap, 'pane-in'); } state.pane = 'map'; if (state.q.trim() && sheet === 'hidden') { sheet = 'peek'; } render(); map.resize(); });
   $('#clear-saved').addEventListener('click', function () {
     if (!saved.length) { return; }
     if (window.confirm('¿Borrar los ' + saved.length + ' negocios guardados en este dispositivo?')) { clearSaved(); }

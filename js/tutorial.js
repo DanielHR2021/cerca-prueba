@@ -121,8 +121,15 @@
       if (s.status === 'signed_in') { var g = leer(); if (el) { pintar(1); } else if (g && g.estado === 'en_curso') { guardar({ estado: 'completo' }); } }
     });
   }
+  /* La primera vez (sin registro de haberlo visto u omitido) se ofrece solo, en la portada y sin otra capa delante.
+     Siempre se puede omitir desde el primer paso. */
+  function ofrecer() {
+    var h = location.hash;
+    if (el || leer() || !(h === '' || h === '#' || h === '#/') || document.documentElement.classList.contains('con-capa')) { return; }
+    abrir({});
+  }
   Cerca.tutorial = {
-    abrir: abrir, cerrar: cerrar, visible: function () { return !!el; }, estado: leer, VERSION: VERSION, pasos: PASOS.length, KEY: KEY,
+    ofrecer: ofrecer, abrir: abrir, cerrar: cerrar, visible: function () { return !!el; }, estado: leer, VERSION: VERSION, pasos: PASOS.length, KEY: KEY,
     pendiente: function () { var g = leer(); return !!(g && g.estado === 'en_curso'); }
   };
   // Novedades: quien completó una versión anterior ve solo los pasos nuevos (hoy no hay).

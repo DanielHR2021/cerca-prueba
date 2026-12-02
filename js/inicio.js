@@ -2,7 +2,9 @@
    1. Acceso a la cuenta visible y opcional: botón en la cabecera y una tarjeta discreta (se puede cerrar).
       Todo usa la misma autenticación (js/auth.js); aquí no hay otro flujo.
    2. Mensaje del inicio que aparece un momento y se recoge con suavidad (queda para lectores de pantalla).
-   3. Reacciones de Dúo, la mascota 2D oficial, sin cambiar su dibujo ni la función de abrir el asistente. */
+   3. Gancho para las animaciones de Dúo (la mascota 2D oficial): aquí NO se anima el ícono completo. Cada toque emite
+      el evento «nubi:duo» y deja data-reaccion en el nodo; las animaciones de las partes de la mascota las entrega
+      Nubi Studio (docs/mascota/ANIMACIONES_DUO_NUBI_STUDIO.md). No cambia el dibujo ni la función de abrir el asistente. */
 (function () {
   'use strict';
   window.Cerca = window.Cerca || {};
@@ -94,34 +96,22 @@
   }
 
   /* ---------- 3. Dúo reacciona ---------- */
-  var REACCIONES = ['saludo', 'salto', 'inclina', 'alegre', 'parpadeo'], ultima = '';
   function reaccionar(nodo, cual) {
     if (!nodo || reducido()) { return; }
-    var r = cual; if (!r) { do { r = REACCIONES[Math.floor(Math.random() * REACCIONES.length)]; } while (r === ultima); }
-    ultima = r;
-    REACCIONES.forEach(function (x) { nodo.classList.remove('duo-' + x); });
-    void nodo.getBoundingClientRect();
-    nodo.classList.add('duo-' + r); nodo.dataset.reaccion = r;
-    clearTimeout(nodo._duo); nodo._duo = setTimeout(function () { nodo.classList.remove('duo-' + r); }, 900);
+    var r = cual || 'toque';
+    nodo.dataset.reaccion = r;
+    nodo.dispatchEvent(new CustomEvent('nubi:duo', { bubbles: true, detail: { reaccion: r } }));
+    clearTimeout(nodo._duo); nodo._duo = setTimeout(function () { delete nodo.dataset.reaccion; }, 900);
   }
   document.addEventListener('pointerdown', function (e) {
     var dock = e.target.closest('.dock'); if (dock) { reaccionar($('.dock-fig', dock), 'saludo'); return; }
     var m = e.target.closest('#hero-mascot, [data-duo], #empty-mascot'); if (m) { reaccionar(m); }
   });
   document.addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && e.target.closest && e.target.closest('.dock')) { reaccionar($('.dock-fig'), 'saludo'); } });
-  /* Parpadeo ocasional solo de las mascotas visibles de la bienvenida, el tutorial y la portada. */
-  function parpadeoOcasional() {
-    if (!document.hidden && !reducido()) {
-      var v = Array.prototype.filter.call(document.querySelectorAll('.welcome [data-duo], .tut [data-duo], #hero-mascot'), function (n) { return n.offsetParent !== null; });
-      if (v.length) { reaccionar(v[v.length - 1], 'parpadeo'); }
-    }
-    setTimeout(parpadeoOcasional, 5000 + Math.random() * 4000);
-  }
 
   function init() {
     if (Cerca.auth) { Cerca.auth.onChange(pintarCuenta); pintarCuenta(Cerca.auth.state()); }
     mensajeInicio();
-    setTimeout(parpadeoOcasional, 3000);
   }
   Cerca.inicio = { reaccionar: reaccionar, recoger: recoger, aviso: aviso, entrar: entrar, INVITACION: CERRADA };
   init();
